@@ -17,6 +17,15 @@ module Pipedrive
         each(params).to_a
       end
 
+      def list(id, sub_resource_name, params = {})
+        raise ArgumentError, "id must be Integer or String" unless id.is_a?(String) || id.is_a?(Integer)
+
+        res = make_api_call(:get, id, params.merge { sub_resource_name: } )
+        return [] unless res.success?
+
+        res
+      end
+
       def chunk(params = {})
         res = make_api_call(:get, params)
         return [] unless res.success?

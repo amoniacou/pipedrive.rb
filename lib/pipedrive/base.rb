@@ -17,7 +17,7 @@ module Pipedrive
       method = args[0]
       raise 'method param missing' unless method.present?
 
-      url = build_url(args, params.delete(:fields_to_select))
+      url = build_url(args, params.delete(:fields_to_select), params.delete(:sub_resource_name))
       params = params.to_json unless method.to_sym == :get
       begin
         res = connection.__send__(method.to_sym, url, params)
@@ -27,9 +27,10 @@ module Pipedrive
       process_response(res)
     end
 
-    def build_url(args, fields_to_select = nil)
+    def build_url(args, fields_to_select = nil, sub_resource_name = nil)
       url = +"/v1/#{entity_name}"
       url << "/#{args[1]}" if args[1]
+      url << "/#{sub_resource_name}" if sub_resource_name
       url << ":(#{fields_to_select.join(',')})" if fields_to_select.is_a?(::Array) && fields_to_select.size.positive?
       url << "?api_token=#{@api_token}"
       url
